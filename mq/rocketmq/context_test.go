@@ -12,6 +12,21 @@ import (
 	"github.com/gblgo/gbl/requestscope"
 )
 
+func TestPlainSubscriberDecodesBeforeCallingHandler(t *testing.T) {
+	const topic = "test-plain"
+	defer func() {
+		subscriptions.mu.Lock()
+		delete(subscriptions.handlers, topic)
+		subscriptions.mu.Unlock()
+	}()
+	var values []int
+	Subscribe(topic, func(v int) error { values = append(values, v); return nil })
+	h := subscriptions.handlers[topic]
+	if h(t.Context(), []byte("bad")) == nil || h(t.Context(), []byte("7")) != nil || len(values) != 1 || values[0] != 7 {
+		t.Fatal(values)
+	}
+}
+
 type failingConsumer struct{ consumer }
 
 func (failingConsumer) close() error { panic("failure") }
