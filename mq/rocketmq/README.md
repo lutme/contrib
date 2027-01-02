@@ -64,6 +64,8 @@ gbl:
 
 Only successfully decoded deliveries whose handler returns nil before its deadline are acknowledged. Errors, panics and timeouts leave a message unconfirmed. The broker controls redelivery and dead-letter handling. A lost ACK can also cause a duplicate. Record the business operation and its deduplication key in one local transaction. The adapter does not promise exactly-once delivery or atomicity between a producer database write and publication.
 
+Treat `Metadata.Attempt` as a diagnostic value. In a three-broker DLedger failover test, the new master redelivered an unacknowledged message with the original message ID and an attempt number of 1. Check the business key even on the first reported attempt.
+
 ## Multiple RocketMQ proxies
 
 Set `endpoints` to distinct Proxy gRPC addresses in one cluster. Use either the list or the existing `endpoint`. This producer and its consumers use the same address list. Keep the consumer group and `@Consumer` on the receiving side.

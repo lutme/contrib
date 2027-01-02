@@ -78,7 +78,7 @@ func SendContext[T any](ctx context.Context, topic, key string, value T) error {
 type Metadata struct {
 	Id, Topic string   // Broker message identifier and source topic.
 	Keys      []string // Read-only business keys supplied by the producer.
-	Attempt   int32    // Delivery attempt number reported by the broker.
+	Attempt   int32    // Broker-reported attempt. May restart at 1 after failover.
 }
 type metadataKey struct{}
 
